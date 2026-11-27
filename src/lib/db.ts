@@ -26,7 +26,15 @@ declare global {
 
 function pool(): Pool {
   if (!globalThis.__proofpayPool) {
-    globalThis.__proofpayPool = new Pool({ connectionString: DATABASE_URL, max: 5, idleTimeoutMillis: 30_000 });
+    globalThis.__proofpayPool = new Pool({
+      connectionString: DATABASE_URL,
+      max: 5,
+      idleTimeoutMillis: 30_000,
+      // Fail fast instead of hanging a page forever when the database is down or out of quota.
+      // 15 s still leaves room for Neon to wake from scale-to-zero (usually under a second).
+      connectionTimeoutMillis: 15_000,
+      query_timeout: 15_000,
+    });
   }
   return globalThis.__proofpayPool;
 }
